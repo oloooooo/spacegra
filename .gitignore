@@ -236,3 +236,6 @@ web/dist/
 
 # 临时草稿（如 tmp_ascii.md）
 tmp_*
+
+# 本地运行数据（不随仓库分发）
+data/
