@@ -268,7 +268,7 @@ ValueError: Graph IDs 'a.b' and 'a_b' collide after sanitisation (both map to ae
 | `STUCK_PENDING_THRESHOLD_SECONDS` / `POSTGRES_POLL_INTERVAL_SECONDS` | `120` / `5` | 卡住判定与回退轮询 |
 | `WORKER_QUEUE_KEY` / `WORKER_DRAIN_TIMEOUT` | `aegra:jobs` / `30` | 队列键名与优雅停机时长 |
 
-**多副本 / worker 模式必须开 broker**（原 [ADR-0009](./adr/archive/0009-worker-mode-requires-redis-broker.md)）：
+**多副本 / worker 模式必须开 broker**（原 [ADR-0009](./decisions.md#adr-0009)）：
 `REDIS_BROKER_ENABLED=false` 时 run 只活在进程内存里，取消请求落到别的进程就静默失效——实测 2 个
 uvicorn worker 下**约 50% 的取消丢失**（DB 已写 `interrupted`，属主进程里的图继续跑、继续写
 checkpoint），而启动日志里**没有任何告警**。
@@ -310,7 +310,7 @@ checkpoint），而启动日志里**没有任何告警**。
 
 | YAML 键 | 默认 | 覆盖变量 | 说明 |
 |---|---|---|---|
-| `quota.max_threads_per_user` | `50` | `MAX_THREADS_PER_USER` | 一个账号最多同时拥有几个会话（主管线程 + 子线程；子线程计到所属主管上）。超额时 `POST /threads` 返回 403。超管不受限。见 [adr/0012](./adr/0012-thread-quota-replaces-task-limit.md) |
+| `quota.max_threads_per_user` | `50` | `MAX_THREADS_PER_USER` | 一个账号最多同时拥有几个会话（主管线程 + 子线程；子线程计到所属主管上）。超额时 `POST /threads` 返回 403。超管不受限。见 [ADR-0012](./decisions.md#adr-0012) |
 
 #### 身份与 token（`custom/service/account.py`、`custom/middleware/auth.py`、`graphs/access/spaces.py`）
 
@@ -373,7 +373,7 @@ DuckDB 在加载时会按需从 extensions.duckdb.org 下载；**离线/内网�
 
 #### 空间知识 OKF（`shared/knowledge/root.py`、`shared/knowledge/spec.py`）
 
-见 [adr/0016](./adr/0016-spaces-in-object-storage.md)、[S3.md](./S3.md)。
+见 [ADR-0016](./decisions.md#adr-0016)、[S3.md](./S3.md)。
 
 | YAML 键 | 默认 | 覆盖变量 | 说明 |
 |---|---|---|---|
@@ -403,7 +403,7 @@ S3 客户端；`/` = `okf/`，`/uploads` = `uploads/<owner>/<thread>/`。
 
 进程内后台循环，每个进程一个，靠 `FOR UPDATE SKIP LOCKED` + 租约分工。
 **不依赖 Redis**（Redis 只用于 `executor.submit`）；不配置也能跑。语义见
-[adr/0010](./adr/0010-task-delivery-idempotency.md)。
+[ADR-0010](./decisions.md#adr-0010)。
 
 | YAML 键 | 默认 | 覆盖变量 | 说明 |
 |---|---|---|---|

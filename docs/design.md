@@ -3,7 +3,7 @@
 为 Deep Agents 的 async subagent 提供 Agent Protocol（ACP）服务面（术语见 [`../CONTEXT.md`](../CONTEXT.md)）。**本文是需求与设计文档。状态：§7 五项改动已全部实现并验证（2026-10-11）**，详见 §7 表内标注与 §10 测试结果。
 
 - 旧版需求文档属于已废弃的独立包 `aegra-protocol`（该仓库已不存在）；本文取代其地位。
-- 术语以 [`../CONTEXT.md`](../CONTEXT.md) 为准；决策记录见 [`./adr/`](./adr/)。
+- 术语以 [`../CONTEXT.md`](../CONTEXT.md) 为准；决策记录见 [`./decisions.md`](./decisions.md)。
 - 已核实版本：deepagents 0.7.23、langgraph 1.2.14、langgraph-sdk 0.4.6、langchain 1.4.4、agent-protocol 0.1.6。
 
 ## 1. 目标与非目标
@@ -135,7 +135,7 @@ run 中途不轮询。投递判重是一次单行条件 UPDATE（发件箱表）
 `task_result_long` / `outbox_result_long` 告警，不静默切文本——截断会让模型把“被切了”
 当成“写完了”，还多花一轮工具调用。发件箱**不存结果正文**（子 run 不流 `values`，存了也是空）。
 
-**并发与幂等**（详见 [adr/0010](./adr/0010-task-delivery-idempotency.md)）：
+**并发与幂等**（详见 [ADR-0010](./decisions.md#adr-0010)）：
 
 - 同一轮 run 开始时多个结果待投 → 一次 `before_agent` 合并成一条 state 更新，天然幂等。
 - 多个子 agent 在主管 **run 期间**收尾 → guard 不写 state，分发者在 run 结束后开一轮唤醒 run。
@@ -165,7 +165,7 @@ run 中途不轮询。投递判重是一次单行条件 UPDATE（发件箱表）
 - **主管自己没有命令执行能力**（backend 非 sandbox，`execute` 不可用），所以子 agent 算出的
   表格统计只在子 agent 自己那边；主管想重算得再派一个子 agent。
 
-完整清单（含触发条件与现状）见 [adr/0010 §已知问题与残留风险](./adr/0010-task-delivery-idempotency.md#已知问题与残留风险)。
+完整清单（含触发条件与现状）见 [ADR-0010 §已知问题](./decisions.md#adr-0010-issues)。
 
 以下为接线前核实过的事实，仍然适用：
 
@@ -364,7 +364,7 @@ supervisor = create_deep_agent(
 4. `multitask_strategy` 的 `reject` / `enqueue` / `rollback` 仍被忽略（同线程并发 run 可并存）。因此投递不会用 `multitask_strategy` 抢占，而是按父线程状态分派（见 §2.4）。
 5. `GET /threads/{tid}` 不返回 `interrupts`。
 6. 独立包 `aegra-protocol` 与根 `docs/` 保留不动，仅作历史参照。
-7. **任务投递的三个边界**（详见 [adr/0010](./adr/0010-task-delivery-idempotency.md#已知问题与残留风险)）：
+7. **任务投递的三个边界**（详见 [ADR-0010 §已知问题](./decisions.md#adr-0010-issues)）：
    发件箱行随任务数线性增长且当前没有清理任务（按 `delivered_at` 定期删旧行即可）；
    主管一直忙且用户不停说话时行会一直 `pending`（晚到不丢）；卡片正文靠现查子线程，
    自调失败时退化为 `(no output)`；分发者 ack 与 state 写入不同事务，崩溃窗口内可能多一张卡。

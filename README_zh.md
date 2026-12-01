@@ -208,7 +208,7 @@ PYTHONPATH=. uv run uvicorn aegra_api.main:app --port 2026 --reload \
 | 多 worker | `uvicorn aegra_api.main:app --host 127.0.0.1 --port 2026 --workers 2 --loop asyncio:SelectorEventLoop`（需 Redis） | 吞吐上来；会话配额存数据库，多 worker 下仍然准确（ADR-0012） |
 
 两者都依赖 `REDIS_BROKER_ENABLED`：开了走 Redis worker 队列（可多进程、跨进程取消可靠），
-关了走进程内执行器（只能单进程，多进程下取消约 50% 失效，见 [adr/0009](./docs/adr/archive/0009-worker-mode-requires-redis-broker.md)）。
+关了走进程内执行器（只能单进程，多进程下取消约 50% 失效，见 [ADR-0009](./docs/decisions.md#adr-0009)）。
 
 ### 6.2 启动 Redis（多 worker 必需）
 
@@ -362,12 +362,12 @@ run 会再试；只有“确实抢到”才投，所以同一个结果不会出�
 子 agent 自身不受影响：每个任务在自己的线程里独立执行，同时完成只是把结果一起排队送到主管。
 
 投递的重试退避与领取租约是 `custom/service/outbox_dispatcher.py` 的模块常量，取值在根 `config.yaml` 的
-`outbox.*`（也可以用同名环境变量覆盖），语义见 [adr/0010](./docs/adr/0010-task-delivery-idempotency.md)。
+`outbox.*`（也可以用同名环境变量覆盖），语义见 [ADR-0010](./docs/decisions.md#adr-0010)。
 
 **仍然存在的空隙**：结果在主管 run 期间完成时不会插进那一轮，而要等 run 结束后另开一轮
 唤醒 run（多花一轮 LLM，换来模型能对结果说一句话）；主管一直忙且用户不停说话时，
 发件箱行会一直 `pending`（结果晚到，不丢）；卡片正文靠现查子线程获取，自调失败时退化成
-`(no output)`——完整清单见 [adr/0010 §已知问题与残留风险](./docs/adr/0010-task-delivery-idempotency.md#已知问题与残留风险)。
+`(no output)`——完整清单见 [ADR-0010 §已知问题](./docs/decisions.md#adr-0010-issues)。
 
 ### 明确**不**流通的东西
 
@@ -383,7 +383,7 @@ run 会再试；只有“确实抢到”才投，所以同一个结果不会出�
 
 **不用改代码**。一个 Space 就是一个子 agent：`space` 表一行 + 知识空间下一个文件夹 +
 该文件夹里的 `AGENT.md`。名单、prompt、工具都是运行时按这些派生的（见
-[adr/0011](docs/adr/0011-space-agent-is-dynamic.md)）。
+[ADR-0011](docs/decisions.md#adr-0011)）。
 
 ### 11.1 建空间（推荐走接口）
 

@@ -17,4 +17,4 @@ Issue 与 spec 都放在 GitHub Issues，统一用 `gh` CLI 操作。见 `docs/a
 
 ### Domain docs
 
-单上下文（single-context）：根 `CONTEXT.md` + `docs/adr/`。见 `docs/agents/domain.md`。
+单上下文（single-context）：根 `CONTEXT.md` + `docs/decisions.md`（决定记录）。见 `docs/agents/domain.md`。

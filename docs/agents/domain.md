@@ -6,10 +6,11 @@ How the engineering skills should consume this repo's domain documentation when 
 
 - **`CONTEXT.md`** at the repo root, or
 - **`CONTEXT-MAP.md`** at the repo root if it exists: it points at one `CONTEXT.md` per context. Read each one relevant to the topic.
-- **`docs/adr/README.md`**: the index — every decision with a one-line conclusion and where it lives in
-  code. Read the entries touching the area you're about to work in, then open only those files.
-  Historical decisions are in `docs/adr/archive/` (superseded, or already folded into code/other docs).
-  In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **`docs/decisions.md`**: the decision log — every decision with a one-line conclusion and where it lives in
+  code, split into sections by ADR number (`ADR-00XX`). Read the sections touching the area you're about to
+  work in. Historical decisions are at the end under "历史决定" (superseded, or already folded into
+  code/other docs). In multi-context repos, also check `src/<context>/docs/decisions.md` for context-scoped
+  decisions.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 
@@ -20,11 +21,8 @@ Single-context repo (most repos):
 ```
 /
 ├── CONTEXT.md
-├── docs/adr/
-│   ├── README.md                      ← index: id → file + one-line conclusion
-│   ├── 0001-event-sourced-orders.md   ← still binds the code
-│   └── archive/
-│       └── 0002-postgres-for-write-model.md   ← superseded / folded elsewhere
+├── docs/
+│   └── decisions.md                   ← decisions, one section per ADR number
 └── src/
 ```
 
@@ -33,14 +31,17 @@ Multi-context repo (presence of `CONTEXT-MAP.md` at the root):
 ```
 /
 ├── CONTEXT-MAP.md
-├── docs/adr/                          ← system-wide decisions
+├── docs/
+│   └── decisions.md                   ← system-wide decisions
 └── src/
     ├── ordering/
     │   ├── CONTEXT.md
-    │   └── docs/adr/                  ← context-specific decisions
+    │   └── docs/
+    │       └── decisions.md           ← context-specific decisions
     └── billing/
         ├── CONTEXT.md
-        └── docs/adr/
+        └── docs/
+            └── decisions.md
 ```
 
 ## Use the glossary's vocabulary

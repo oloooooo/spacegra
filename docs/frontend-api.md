@@ -9,9 +9,9 @@
 
 | 接口 | 调用方 | 说明 |
 |---|---|---|
-| `POST /custom/tasks/{task_id}/deliver-claim` | 主管侧拦截层 / 分发者 | 把发件箱行从 `pending` 原子翻成 `delivered`（[adr/0010](./adr/0010-task-delivery-idempotency.md)） |
+| `POST /custom/tasks/{task_id}/deliver-claim` | 主管侧拦截层 / 分发者 | 把发件箱行从 `pending` 原子翻成 `delivered`（[ADR-0010](./decisions.md#adr-0010)） |
 | `DELETE` 同名 | 同上 | 撤销认领 |
-| `POST /custom/tasks/{task_id}/cancel` | **前端**（侧栏任务卡「取消」） | 取消一个子任务。子线程属主是服务账号，用户 token 打不通原生 `cancel`，所以后端代理一次（[adr/0014](./adr/0014-no-hitl-for-eval.md)） |
+| `POST /custom/tasks/{task_id}/cancel` | **前端**（侧栏任务卡「取消」） | 取消一个子任务。子线程属主是服务账号，用户 token 打不通原生 `cancel`，所以后端代理一次（[ADR-0014](./decisions.md#adr-0014)） |
 
 前者鉴权只允许父线程属主或服务身份；`cancel` 同样。
 
@@ -27,7 +27,7 @@
 ## 2. 鉴权
 
 **没有自助注册**：只有用户表为空时（第一次访问）能建出第一个账号，它自动是超级用户；
-之后所有账号由超级用户建（[ADR-0018](./adr/0018-no-self-registration.md)）。
+之后所有账号由超级用户建（[ADR-0018](./decisions.md#adr-0018)）。
 
 ```http
 GET /custom/first-run
@@ -50,7 +50,7 @@ POST /custom/login
    头：Retry-After: N
 ```
 
-- 登录限流（[ADR-0019](./adr/0019-login-rate-limiting.md)）：**同一账号**连续错 5 次锁 300 秒
+- 登录限流（[ADR-0019](./decisions.md#adr-0019)）：**同一账号**连续错 5 次锁 300 秒
   （锁定期不验密码，403）；**同一 IP** 在 600 秒窗口内 `IP+账号` 错 10 次或 `IP` 共错 30 次
   就 429。两个头都要在前端读（`ApiError.retryAfter`），登录按钮按它倒计时。
   浏览器要能读到这两个头，`aegra.json` 的 `http.cors.expose_headers` 已列上。
